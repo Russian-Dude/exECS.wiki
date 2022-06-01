@@ -6,37 +6,43 @@ There are following main types of Systems in exECS:
 
 |  |  |
 |---|---|
-| [**System**](https://github.com/Russian-Dude/exECS/wiki/_new#basic-system) | The most simplistic System, superclass of all systems. Extending this class is well suited for creation of utility systems |
-| **SimpleEventSystem** | Acts every time an Event of a type this system is subscribed to is fired |
-| **EventSystem** | Acts every time an Event of a type this system is subscribed to is fired, iterating through the Entities in the world, that match this system aspect |
+| **System** | The most simplistic System, superclass of all systems. Extending this class is well suited for creation of utility systems |
+| **SimpleEventSystem** | Subscribe to events. Acts every time an Event of a type this system is subscribed to is fired |
+| **EventSystem** | Subscribe to events and component compositions. Acts every time an Event of a type this system is subscribed to is fired, iterating through the Entities in the world, that match this system aspect |
 | **SimpleActingSystem** | Acts every World act call |
-| **ActingSystem** | Acts every World act call, iterating through the Entities in the world, that match this system aspect |
+| **ActingSystem** | Subscribe to component compositions. Acts every World act call, iterating through the Entities in the world, that match this system aspect |
 
+## Subscribing to events
+To subscribe to event extend EventSystem or SimpleEventSystem and pass event type as a generic parameter.
 
-Systems with "Simple" prefix in thier names does not iterate through an entities, instead they will be called once an event they subscribed to is called.
+Event type must be specified explicitly:
+```
+// Correct
+class MySystem : SimpleEventSystem<MyEvent>()
 
-## Basic System
-The most simplistic System type.
-Since basic Systems does not subscribe to events, they will not be called during the call to the `World.act()` method.
-Well suited for being utils classes.
+// Incorrect
+class MySystem<T> : SimpleEventSystem<T>()
+```
+Generic type arguments of event type is ignored:
+```
+class MySystem : SimpleEventSistem<MyEvent<List<String>>>() // will be treated as SimpleEventSystem<MyEvent<*>>
+```
+Subscription to events is polymorphic. System subscribed to superclass will be triggered when subclass event is fired:
+```
+open class ColorChangedEvent : Event
 
-To create your own basic System extend System class: `class MySystem : System()`
+class BorderColorChangedEvent : ColorChangedEvent()
 
-## Simple Event System
+// triggered only when BorderColorChangedEvent is fired
+class MySystem2 : SimpleEventSystem<BorderColorChangedEvent>()
 
-Acts every time an Event of a type this system is subscribed to is fired.
+// triggered when any of ColorChangedEvent or BorderColorChangedEvent is fired
+class MySystem1 : SimpleEventSystem<ColorChangedEvent>()
 
-To create your own system, extend SimpleEventSystem class and pass Event type as generic parameter: `class MySystem : SimpleEventSystem<MyEvent>()` and implement `fun eventFired(event: MyEvent)` method.
+// triggered when any event is fired
+class MySystem3 : SimpleEventSystem<Event>()
+```
 
-Subscriptions to Events are polymorphic - Events that extend Event type this system is subscribed to will trigger this system as well.
+## Subscribing to component compositions
 
-Event type should be specified explicitly.
-
-## Simple Acting System
-
-Acts every World act call. In fact this is an EventSystem subscribed to ActingEvent.
-
-To create your own system, extend SimpleActingSystem: `class MySystem : SimpleActingSystem()` and implement `fun act(delata: Double)` method.
-
-## Event System
 
