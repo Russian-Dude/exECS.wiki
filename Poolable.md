@@ -16,4 +16,6 @@ ExEcs will create default Pool for every Poolable class in the project. To obtai
 * `fromPool(cl: KClass<T>, apply: T.() -> Unit)` - obtain and configure
 * `fromPool<T>(apply: T.() -> Unit)` - obtain and configure
 
-See also: [add component from default Pool](https://github.com/Russian-Dude/exECS/wiki/Entity#add-component), [queue event from default Pool](https://github.com/Russian-Dude/exECS/wiki/Event#queue-an-event).
+See also: 
+* [add component from default Pool](https://github.com/Russian-Dude/exECS/wiki/Entity#add-component)
+* [queue event from default Pool](https://github.com/Russian-Dude/exECS/wiki/Event#queue-an-event).
