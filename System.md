@@ -12,9 +12,6 @@ There are following main types of Systems in exECS:
 | **SimpleActingSystem** | Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call |
 | **ActingSystem** | Subscribes to [Component](https://github.com/Russian-Dude/exECS/wiki/Component) compositions. Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call, iterating through the Entities in the [World](https://github.com/Russian-Dude/exECS/wiki/World), that match this system aspect |
 
-See also:
-* [Registering Systems](https://github.com/Russian-Dude/exECS/wiki/World#registering-systems)
-
 # Subscribing to events
 To subscribe to [Event](https://github.com/Russian-Dude/exECS/wiki/Event) extend EventSystem or SimpleEventSystem and pass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as a generic parameter.
 
@@ -63,6 +60,15 @@ class MySystem : ActingSystem(
     allOf = PositionComponent::class and SpeedComponent::class,
     exclude = Color.RED) 
 ```
+
+# Registering Systems
+Call `World.addSystem(system: System)` to register System.
+
+Call `World.removeSystem(system: System)` to unregister System.
+
+Call `World.getSystem<T : System>() : T?` to get registered System of the given class.
+
+Systems are processed in the order they are registered.
 
 # Communicating between systems
 Most often the better way to communicate between systems is by firing [Events](https://github.com/Russian-Dude/exECS/wiki/Event). This approach leads to less coupling, allowing systems to work independently and be interchangeable. However, if there is a real need to get an instance of another System within the same [World](https://github.com/Russian-Dude/exECS/wiki/World), it is able to get it using delegate provided by `inject<System>` function: 
