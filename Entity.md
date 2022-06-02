@@ -1,11 +1,11 @@
 # Overview
-At their core, Entities are containers containing [Components](https://github.com/Russian-Dude/exECS/wiki/Component). However, in exECS Entities are just integer values that represents an index of that Entity inside the [World](https://github.com/Russian-Dude/exECS/wiki/World). To operate with Entities in declarative way there is an `EntityWrapper` value class that wraps entity id. All methods of EntityWrapper are accessible only from subclasses of System and SingletonEntity. There are two main reasons for this: 
+At their core, Entities are containers containing [Components](https://github.com/Russian-Dude/exECS/wiki/Component). However, in exECS Entities are just integer values that represents an index of that Entity inside the [World](https://github.com/Russian-Dude/exECS/wiki/World). To operate with Entities in declarative way there is an `EntityWrapper` value class that wraps entity id. All methods of EntityWrapper are accessible only from subclasses of [System](https://github.com/Russian-Dude/exECS/wiki/System) and SingletonEntity. There are two main reasons for this: 
 * Preserving entity-component-system approach. 
 * If exECS compiler plugin is enabled, calls to EntityWrapper methods inside [Systems](https://github.com/Russian-Dude/exECS/wiki/System) and EntitySingletons will be replaced with significantly more performant generated calls at compile time.
 
 However, if there is a **real** need to call those methods outside of [Systems](https://github.com/Russian-Dude/exECS/wiki/System) and EnitySingletons, analogue methods can be called from any place with the use of `EntityWrapperMethods` object. Note, that this calls will not be optimized with compiler plugin.
 
-Do not store reference to EntityWrapper instance because wrapped ID is changed consistently. Also do not to pass EntityWrapper between [worlds](https://github.com/Russian-Dude/exECS/wiki/World) because EntityWrapper is just an int value and represents different entities in different worlds.
+Do not store reference to EntityWrapper instance because wrapped ID is changed consistently. Also do not to pass EntityWrapper between [Worlds](https://github.com/Russian-Dude/exECS/wiki/World) because EntityWrapper is just an int value and represents different entities in different [Worlds](https://github.com/Russian-Dude/exECS/wiki/World).
 
 # Singleton Entity
 Singleton Entity is an Entity that keeps its id constant so it can be referenced safely, can have its own logic or/and extra properties (prefer to keep any logic in [Systems](https://github.com/Russian-Dude/exECS/wiki/System) anyway). [Worlds](https://github.com/Russian-Dude/exECS/wiki/World) can have only one instance of each SingletonEntity subtype, and every instance of SingletonEntity can only be plugged into one [World](https://github.com/Russian-Dude/exECS/wiki/World) instance.
@@ -47,10 +47,10 @@ Add [Component](https://github.com/Russian-Dude/exECS/wiki/Component) to an Enti
 * `entity.addComponent(PositionComponent())`
 * `EntityWrapper += PositionComponent()`
 
-Obtain [Component](https://github.com/Russian-Dude/exECS/wiki/Component) from default Pool and add it to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
+Obtain [Component](https://github.com/Russian-Dude/exECS/wiki/Component) from [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and add it to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
 * `entity.addComponent<PositionComponent>()`
 
-Obtain [Component](https://github.com/Russian-Dude/exECS/wiki/Component) from default Pool, customize it and add it to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
+Obtain [Component](https://github.com/Russian-Dude/exECS/wiki/Component) from [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool), customize it and add it to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
 * `entity.addComponent<PositionComponent> { x = 5; y = 5 }`
 
 ### Remove Component
