@@ -14,6 +14,7 @@ allowing this interface to be combined with classes from other libraries and fra
 See also: 
 * [Component ralated Entity methods](https://github.com/Russian-Dude/exECS/wiki/Entity#component-related-methods)
 * [Subscribing to Component compositions](https://github.com/Russian-Dude/exECS/wiki/System#subscribing-to-component-compositions)
+* [ComponentAddedEvent and ComponentRemovedEvent](https://github.com/Russian-Dude/exECS/wiki/Event#default-events)
 
 # State
 States are components that [Systems](https://github.com/Russian-Dude/exECS/wiki/System) can subscribe to instances of.
