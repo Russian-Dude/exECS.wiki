@@ -1,7 +1,6 @@
 # Overview
 Components are classes that holds some data about an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) they plugged into.
 
-
 To create your own component, implement Component interface.
 ```kotlin
 class MyComponent : Component
@@ -12,8 +11,12 @@ In exECS one Component can be shared between any number of Entities (except for 
 In exECS Component is implemented as an interface in order not to restrict its use with other classes,
 allowing this interface to be combined with classes from other libraries and frameworks if necessary.
 
+See also: 
+* [Component ralated Entity methods](https://github.com/Russian-Dude/exECS/wiki/Entity#component-related-methods)
+* [Subscribing to Component compositions](https://github.com/Russian-Dude/exECS/wiki/System#subscribing-to-component-compositions)
+
 # State
-States are components that systems can subscribe to instances of.
+States are components that [Systems](https://github.com/Russian-Dude/exECS/wiki/System) can subscribe to instances of.
 Therefore, it is assumed that the states are immutable.
 Enums are suits well to be presented as States.
 
@@ -23,7 +26,7 @@ To create your own State, implement State interface
 enum class MyState : State
 ```
 
-Example: having an `enum class Color : State { RED, GREEN, BLUE }`, System can be subscribed to `Color`, meaning System is interested in Entities that contains `Color` component. Or System can be subscribed to `Color.RED`, meaning System is interested in Entities that contains exactly red color.
+Example: having an `enum class Color : State { RED, GREEN, BLUE }`, [System](https://github.com/Russian-Dude/exECS/wiki/System) can be subscribed to `Color`, meaning [System](https://github.com/Russian-Dude/exECS/wiki/System) is interested in Entities that contains `Color` component. Or [System](https://github.com/Russian-Dude/exECS/wiki/System) can be subscribed to `Color.RED`, meaning [System](https://github.com/Russian-Dude/exECS/wiki/System) is interested in Entities that contains exactly red color.
 
 # Rich Component
 Rich components are Components, that knows to which [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) they plugged into.
