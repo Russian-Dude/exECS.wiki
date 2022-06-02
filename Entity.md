@@ -7,6 +7,9 @@ However, if there is a **real** need to call those methods outside of [Systems](
 
 Do not store reference to EntityWrapper instance because wrapped ID is changed consistently. Also do not to pass EntityWrapper between [Worlds](https://github.com/Russian-Dude/exECS/wiki/World) because EntityWrapper is just an int value and represents different entities in different [Worlds](https://github.com/Russian-Dude/exECS/wiki/World).
 
+See also:
+* [EntityAddedEvent and EntityRemovedEvent](https://github.com/Russian-Dude/exECS/wiki/Event#default-events)
+
 # Singleton Entity
 Singleton Entity is an Entity that keeps its id constant so it can be referenced safely, can have its own logic or/and extra properties (prefer to keep any logic in [Systems](https://github.com/Russian-Dude/exECS/wiki/System) anyway). [Worlds](https://github.com/Russian-Dude/exECS/wiki/World) can have only one instance of each SingletonEntity subtype, and every instance of SingletonEntity can only be plugged into one [World](https://github.com/Russian-Dude/exECS/wiki/World) instance.
 
