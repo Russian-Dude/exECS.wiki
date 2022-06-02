@@ -2,14 +2,11 @@
 
 Worlds are the core elements of exECS. Every World instance stores [Systems](https://github.com/Russian-Dude/exECS/wiki/System) and [Components](https://github.com/Russian-Dude/exECS/wiki/Component), maintains relations between [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) and [Components](https://github.com/Russian-Dude/exECS/wiki/Component), updates [Systems](https://github.com/Russian-Dude/exECS/wiki/System) subscriptions to [Components](https://github.com/Russian-Dude/exECS/wiki/Component) and [Events](https://github.com/Russian-Dude/exECS/wiki/Event), fires queued [Events](https://github.com/Russian-Dude/exECS/wiki/Event) and process through the registered [Systems](https://github.com/Russian-Dude/exECS/wiki/System).
 
-# Registering Systems
-Call `World.addSystem(system: System)` to register [System](https://github.com/Russian-Dude/exECS/wiki/System).
-
-Call `World.removeSystem(system: System)` to unregister [System](https://github.com/Russian-Dude/exECS/wiki/System).
-
-Call `World.getSystem<T : System>() : T?` to get registered [System](https://github.com/Russian-Dude/exECS/wiki/System) of the given class.
-
-[Systems](https://github.com/Russian-Dude/exECS/wiki/System) are processed in the order they are registered.
+See also:
+* [Creating new Entity](https://github.com/Russian-Dude/exECS/wiki/Entity#creating-new-entity)
+* [Queue an Event](https://github.com/Russian-Dude/exECS/wiki/Event#queue-an-event)
+* [Registering Systems](https://github.com/Russian-Dude/exECS/wiki/System#registering-systems)
+* [Creating World Snapshot](https://github.com/Russian-Dude/exECS/wiki/Serialization)
 
 # Processing
 
