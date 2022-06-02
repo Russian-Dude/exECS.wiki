@@ -12,6 +12,9 @@ There are following main types of Systems in exECS:
 | **SimpleActingSystem** | Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call |
 | **ActingSystem** | Subscribes to [Component](https://github.com/Russian-Dude/exECS/wiki/Component) compositions. Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call, iterating through the Entities in the [World](https://github.com/Russian-Dude/exECS/wiki/World), that match this system aspect |
 
+See also:
+* [Registering Systems](https://github.com/Russian-Dude/exECS/wiki/World#registering-systems)
+
 # Subscribing to events
 To subscribe to [Event](https://github.com/Russian-Dude/exECS/wiki/Event) extend EventSystem or SimpleEventSystem and pass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as a generic parameter.
 
