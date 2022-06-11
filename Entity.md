@@ -48,7 +48,7 @@ Get [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of require
 ### Add Component
 Add [Component](https://github.com/Russian-Dude/exECS/wiki/Component) to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
 * `entity.addComponent(PositionComponent())`
-* `EntityWrapper += PositionComponent()`
+* `entity += PositionComponent()`
 
 Obtain [Component](https://github.com/Russian-Dude/exECS/wiki/Component) from [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and add it to an Entity (it will replace a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) of the same type if present):
 * `entity.addComponent<PositionComponent>()`
