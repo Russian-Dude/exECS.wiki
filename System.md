@@ -35,10 +35,10 @@ open class ColorChangedEvent : Event
 class BorderColorChangedEvent : ColorChangedEvent()
 
 // triggered only when BorderColorChangedEvent is fired
-class MySystem2 : SimpleEventSystem<BorderColorChangedEvent>()
+class MySystem1 : SimpleEventSystem<BorderColorChangedEvent>()
 
 // triggered when any of ColorChangedEvent or BorderColorChangedEvent is fired
-class MySystem1 : SimpleEventSystem<ColorChangedEvent>()
+class MySystem2 : SimpleEventSystem<ColorChangedEvent>()
 
 // triggered when any event is fired
 class MySystem3 : SimpleEventSystem<Event>()
