@@ -12,7 +12,7 @@ Poolable [Events](https://github.com/Russian-Dude/exECS/wiki/Event) will be retu
 
 ExEcs will attempt to create a default Pool for every Poolable class in the project. In order for the default Pool to be created, at least one constructor of Poolable class should have no arguments or all arguments must be optional. Priority of constructors default Pool will look for is as follows:
 
-1. Constructor annotated with @ConstructorForDefaultPool. If annotated constructer has non optional arguments, or more than one constructor is annotated, an exception will be thrown
+1. Constructor annotated with @ConstructorForDefaultPool. If annotated constructor has non optional arguments, or more than one constructor is annotated, an exception will be thrown
 2. Primary constructor
 3. Other constructors
 
