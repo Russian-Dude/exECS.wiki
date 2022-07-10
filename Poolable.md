@@ -16,12 +16,16 @@ ExEcs will attempt to create a default Pool for every Poolable class in the proj
 2. Primary constructor
 3. Other constructors
 
-To obtain Poolable from the default Pool, call one of this top level functions:
-* `fromPool<T>()`
-* `fromPool(cl: KClass<T>)`
-* `fromPool(cl: KClass<T>, apply: T.() -> Unit)` - obtain and configure
-* `fromPool<T>(apply: T.() -> Unit)` - obtain and configure
+To obtain Poolable from the default Pool:
+* `fromPool<MyPoolable>()`
+* `fromPool(MyPoolable::class)`
+* `fromPool(MyPoolable::class) { value = 717 }` - obtain and configure
+* `fromPool<MyPoolable> { value = 717 }` - obtain and configure
 
-See also: 
-* [add component from default Pool](https://github.com/Russian-Dude/exECS/wiki/Entity#add-component)
-* [queue event from default Pool](https://github.com/Russian-Dude/exECS/wiki/Event#queue-an-event).
+To queue a Poolable [Event](https://github.com/Russian-Dude/exECS/wiki/Event) directily from the default Pool:
+* `queueEvent<MyEvent>()`
+* `queueEvent<MyEvent> { value = 717 }` - obtain and configure
+
+To add a Poolable [Component](https://github.com/Russian-Dude/exECS/wiki/Component) to an Entity directily from the default Pool:
+* `entity.addComponent<MyComponent>()`
+* `entity.addComponent<MyEvent> { value = 717 }` -  obtain and configure
