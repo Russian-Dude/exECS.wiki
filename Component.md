@@ -4,7 +4,7 @@ Components are classes that hold some data about an [Entity](https://github.com/
 To create your own component, implement the `Component` interface.
 
 Ideally, components should not have any behavior and be used only as data storages.
-In exECS, one Component can be shared between any number of Entities (except for the RichComponent).
+In exECS, one Component can be shared between any number of Entities (except for the UniqueComponent).
 In exECS Component is implemented as an interface in order not to restrict its use with other classes,
 allowing this interface to be combined with classes from other libraries and frameworks if necessary.
 
