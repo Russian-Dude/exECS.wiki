@@ -134,3 +134,11 @@ entity<DistanceComponent>()!! += entity<SpeedComponent>()!! // add speed value t
 /* or */
 entity<DistanceComponent>!!++ // increase distance by 1
 ```
+
+# Poolable Components
+
+Just like any other class, Components can be [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable). There is also the `PoolableComponent` interface that combines both `Component` and `Poolable` interfaces and additionally has the `insideEntities` property which counts how many [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) a Component is currently plugged into. If the [exECS compiler plugin](https://github.com/Russian-Dude/execs-plugin) is enabled, Components implementing `Poolable` will also implement `PoolableComponent`. If the compiler plugin is not enabled exECS will still count Entities amount.
+
+ExECS will automatically return Poolable Components to a Pool as soon as they are removed from an Entity and not plugged into any other Entity.
+
+Poolable Component can be added to an Entity directly from the default Pool using `entity.addComponent<MyPoolableComponent>()`
