@@ -124,15 +124,10 @@ Those Component types are just sugar, allowing to call simple math operators dir
 
 Example: 
 ```kotlin
-class DistanceComponent(initial: Int = 0) : IntComponent(initial)
-
-class SpeedComponent(initial: Int = 0) : IntComponent(initial)
-
-/* somewhere inside system: */
-entity<DistanceComponent>()!! += entity<SpeedComponent>()!! // add speed value to distance value
-
-/* or */
-entity<DistanceComponent>!!++ // increase distance by 1
+myComponent += 717 // math operators with primitives
+myComponent /= myAnotherComponent // math operators with another primitive components
+maxOf(myComponent, myAnotherComponent) // comparable by value
+0..myComponent // creating ranges
 ```
 
 # Poolable Components
