@@ -1,16 +1,25 @@
 # Overview
 
-Events are preffered way to communicate between [Systems](https://github.com/Russian-Dude/exECS/wiki/System). To create your own Event implement `Event` interface.
+In order to notify about an event of any kind, and communicate between Systems, classes implementing the `Event` interface can be used. Ideally, Event classes should not have any behavior and be used only as data storages or tags. In the exECS `Event` is implemented as an interface in order not to restrict its use with other classes, allowing this interface to be combined with classes from other libraries and frameworks if necessary.
 
-# Queue an event
+# Events priority
 
-Queue event methods can be called on [World](https://github.com/Russian-Dude/exECS/wiki/World) instances and on [System](https://github.com/Russian-Dude/exECS/wiki/System) instances. Queue Event from [System](https://github.com/Russian-Dude/exECS/wiki/System) will queue Event to the [World](https://github.com/Russian-Dude/exECS/wiki/World) this [System](https://github.com/Russian-Dude/exECS/wiki/System) is registered into.
+Event priority is represented by the `EventPriority` enum. Events with a higher priority will be fired first. Priority can be specified when the event is queued, and if the priority argument has not been passed, the default priority of the Event will be used. To specify the default priority for the Event type, override the `Event.defaultPriority` method.
 
-* `queueEvent(event: Event)` - queue an instance of Event
-* `queueEvent<T>()` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and queue it
-* `queueEvent<T>((T) -> Unit)` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool), customize it and queue it
+# Queue an Event
 
-[Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Events will be returned to the [Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable) from which they were obtained, after they fired.
+Queue event methods can be called in the contexts of [World](https://github.com/Russian-Dude/exECS/wiki/World) and classes that extend from `WorldAccessor` (such as [System](https://github.com/Russian-Dude/exECS/wiki/System) and [SingletonEntity](https://github.com/Russian-Dude/exECS/wiki/Entity#singleton-entity)).
+
+* `queueEvent(MyEvent())` - queue Event
+* `queueEvent(MyEvent(), EventPriority.CRITICAL)` - queue Event with custom priority
+* `queueEvent<MyEvent>()` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from the [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and queue it
+* `queueEvent<MyEvent>(EventPriority.CRITICAL)` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from the [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and queue it with custom priority
+* `queueEvent<MyEvent> { value = 717 }` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from the [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool), customize it and queue it
+* `queueEvent<MyEvent>(EventPriority.CRITICAL) { value = 717 }` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from the [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool), customize it and queue it with custom priority
+
+# Poolable Events
+
+Just like any other class, Events can be [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable). Poolable Events will be automatically returned to the [Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable) from which they were obtained, after being fired. This behaviour can be changed by specifying the `world.configuration.autoReturnPoolableEventsToPool` property.
 
 # Default events
 
