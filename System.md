@@ -82,20 +82,16 @@ class MySystem : ActingSystem(
     exclude = Color.RED) 
 
 // Subscribing to Entities that have either a score of more than 100 or any privilege
-class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and Privilege::class)
+class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and PrivilegeComponent::class)
 ```
 
-# Registering Systems
-Call `World.addSystem(system: System)` to register System.
+# Additional info
 
-Call `World.removeSystem(system: System)` to unregister System.
+Systems subscribed to the same [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type will act in the order they are registered. Component-related Events such as `ComponentAddedEvent`, `ComponentRemovedEvent` and `ComponentChangedEvent` with different Component types considered as different types. 
 
-Call `World.getSystem<T : System>() : T?` to get registered System of the given class.
+System can be disabled without being removed from the [World](https://github.com/Russian-Dude/exECS/wiki/World) by setting the `enabled` property.
 
-Systems are processed in the order they are registered.
+In Systems that iterate through the Entities `beforeIteration` and `afterIteration` methods can be overridden. `beforeIteration` returns a boolean value that indicates if iteration should be executed.
 
-# Communicating between systems
-Most often the better way to communicate between systems is by firing [Events](https://github.com/Russian-Dude/exECS/wiki/Event). This approach leads to less coupling, allowing systems to work independently and be interchangeable. However, if there is a real need to get an instance of another System within the same [World](https://github.com/Russian-Dude/exECS/wiki/World), it is able to get it using delegate provided by `inject<System>` function: 
-```kotlin
- val mySystem by inject<MySystem>()
-```
+If [exECS compiler plugin](https://github.com/Russian-Dude/execs-plugin) is enabled, [optimizations](https://github.com/Russian-Dude/execs-plugin/wiki/WorldAccessor-optimizations) will be applied.
+
