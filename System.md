@@ -2,31 +2,46 @@
 
 Systems are classes that contain logic that is applied to data in [Components](https://github.com/Russian-Dude/exECS/wiki/Component).
 
-There are following main types of Systems in exECS:
+There are five main System types you can extend from:
 
-|  |  |
-|---|---|
-| **System** | The most simplistic System, superclass of all systems. Extending this class is well suited for creation of utility systems |
-| **SimpleEventSystem** | Subscribes to [Events](https://github.com/Russian-Dude/exECS/wiki/Event). Acts every time an [Event](https://github.com/Russian-Dude/exECS/wiki/Event) of a type this system is subscribed to is fired |
-| **EventSystem** | Subscribes to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) and [Component](https://github.com/Russian-Dude/exECS/wiki/Component) compositions. Acts every time an [Event](https://github.com/Russian-Dude/exECS/wiki/Event) of a type this system is subscribed to is fired, iterating through the Entities in the [World](https://github.com/Russian-Dude/exECS/wiki/World), that match this system aspect |
-| **SimpleActingSystem** | Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call |
-| **ActingSystem** | Subscribes to [Component](https://github.com/Russian-Dude/exECS/wiki/Component) compositions. Acts every [World](https://github.com/Russian-Dude/exECS/wiki/World) act call, iterating through the Entities in the [World](https://github.com/Russian-Dude/exECS/wiki/World), that match this system aspect |
+* **`System`** -
+The most basic System type. It does not subscribe to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) or [Components](https://github.com/Russian-Dude/exECS/wiki/Component) and can be used as a utility class.
+
+* **`EventSystem`** -
+Subscribes to the specified [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type. Acts every time an [Event](https://github.com/Russian-Dude/exECS/wiki/Event) of this type is fired.
+
+* **`ActingSystem`** -
+`EventSystem` that subscribes to the `ActingEvent`, which means that it will act every `World.act` method execution.
+
+* **`IterableEventSystem`** -
+Subscribes to the specified [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as the `EventSystem` does, but also iterates through the [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) that have a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) composition that matches the specified condition.
+
+* **`IterableActingSystem`** -
+`IterableEventSystem` that subscribes to the `ActingEvent`, which means that it will act every `World.act` method execution.
 
 # Subscribing to events
-To subscribe to [Event](https://github.com/Russian-Dude/exECS/wiki/Event) extend EventSystem or SimpleEventSystem and pass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as a generic parameter.
+To subscribe to [Event](https://github.com/Russian-Dude/exECS/wiki/Event) extend `EventSystem` or `IterableEventSystem` and pass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as a generic parameter.
 
-[Event](https://github.com/Russian-Dude/exECS/wiki/Event) type must be specified explicitly:
+[Event](https://github.com/Russian-Dude/exECS/wiki/Event) type must be specified explicitly in the class declaration:
 ```kotlin
 // Correct
-class MySystem : SimpleEventSystem<MyEvent>()
+class MySystem : EventSystem<MyEvent>()
+
+// Correct as long as a final class that will extend your System will specify Event type explicitly
+abstract class MyOpenSystem<T : Event> : EventSystem<T>()
+class MySystem : MyOpenSystem<MyEvent>()
 
 // Incorrect
-class MySystem<T> : SimpleEventSystem<T>()
+class MySystem<T : Event> : EventSystem<T>()
+val mySystem = MySystem<MyEvent>()
 ```
-Generic type arguments of event type is ignored:
+Generic type arguments of the Event type will be ignored. Except for the `ComponentAddedEvent`, `ComponentRemovedEvent` and `ComponentChangedEvent`:
 ```kotlin
-// will be treated as SimpleEventSystem<MyEvent<*>>
-class MySystem : SimpleEventSistem<MyEvent<List<String>>>() 
+// will be treated as EventSystem<MyEvent<*>>
+class MySystem : EventSistem<MyEvent<List<String>>>() 
+
+// ok
+class MySystem : EventSystem<ComponentAddedEvent<MyEvent>>()
 ```
 Subscription to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) is polymorphic. System subscribed to superclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event), will be triggered when subclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) is fired:
 ```kotlin
@@ -35,23 +50,29 @@ open class ColorChangedEvent : Event
 class BorderColorChangedEvent : ColorChangedEvent()
 
 // triggered only when BorderColorChangedEvent is fired
-class MySystem1 : SimpleEventSystem<BorderColorChangedEvent>()
+class MySystem1 : EventSystem<BorderColorChangedEvent>()
 
 // triggered when any of ColorChangedEvent or BorderColorChangedEvent is fired
-class MySystem2 : SimpleEventSystem<ColorChangedEvent>()
+class MySystem2 : EventSystem<ColorChangedEvent>()
 
 // triggered when any event is fired
-class MySystem3 : SimpleEventSystem<Event>()
+class MySystem3 : EventSystem<Event>()
 ```
 
-# Subscribing to component compositions
-To subscribe to [Components](https://github.com/Russian-Dude/exECS/wiki/Component) composition extend ActingSystem or EventSystem and specify system aspect by passing arguments to parent system class constructor. The preferred way is to pass [Component](https://github.com/Russian-Dude/exECS/wiki/Component) classes and/or [State](https://github.com/Russian-Dude/exECS/wiki/Component#state) instances separated by `and` infix function, using named arguments:
- * `allOf` - system is interested in an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) if this [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) has [Components](https://github.com/Russian-Dude/exECS/wiki/Component) of ALL specified [Component](https://github.com/Russian-Dude/exECS/wiki/Component) classes and [States](https://github.com/Russian-Dude/exECS/wiki/Component#state) that equals to specified [State](https://github.com/Russian-Dude/exECS/wiki/Component#state) instances
-* `anyOf` - system is interested in an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) if this [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) has ANY of the specified [Component](https://github.com/Russian-Dude/exECS/wiki/Component) classes or [States](https://github.com/Russian-Dude/exECS/wiki/Component#state) that equals to specified [State](https://github.com/Russian-Dude/exECS/wiki/Component#state) instances
-* `exclude` - system is interested in an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) if this [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) has NOT ANY of the specified [Component](https://github.com/Russian-Dude/exECS/wiki/Component) classes or [States](https://github.com/Russian-Dude/exECS/wiki/Component#state) that equals to specified [State](https://github.com/Russian-Dude/exECS/wiki/Component#state) instances
-* `only` - same as `anyOf` but accepts only one [Component](https://github.com/Russian-Dude/exECS/wiki/Component) class or [State](https://github.com/Russian-Dude/exECS/wiki/Component#state) instance. Used for more code readability, pointing that this system is interested only in one type of [Component](https://github.com/Russian-Dude/exECS/wiki/Component). `allOf` and `anyOf` arguments can not be passed when `only` argument is used
+# Subscribing to component composition conditions
 
-Alternatively: Aspect instance can be passed to parent system constructor; AspectEntry or list of [Component](https://github.com/Russian-Dude/exECS/wiki/Component) classes can be passed to every argument except `only`.
+To specify which [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) `IterableEventSystem` or `IterableActingSystem` will iterate through, the composition of [Components](https://github.com/Russian-Dude/exECS/wiki/Component) conditions must be passed to the constructor of the superclass. This composition is described by the `Aspect` class, and an instance of `Aspect` can be passed to the constructor but a more visual and convenient way is to pass conditions separated by the `and` infix function to the named arguments.
+
+Named arguments:
+* **`allOf`** - all specified conditions must be met
+* **`anyOf`** - at least one specified condition must be met
+* **`exclude`** - none of the specified conditions must be met
+* **`only`** - same as `anyOf` but only one condition can be specified
+
+Condition types:
+* **Component type** - Component of the exact type must be presented. To specify this type simply pass a class reference: `MyComponent::class`
+* **Immutable Component equality** - Component that equals to the specified [ImmutableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) instance must be presented
+* **Observable Component condition** - Component of the exact type which is meet the specified condition must be presented. To specify this condition pass a class reference with the required condition in the curly brackets: `MyComponent::class { someValue > 717 }`. Component must implement [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components).
 
 Example:
 ```kotlin
@@ -59,6 +80,9 @@ Example:
 class MySystem : ActingSystem(
     allOf = PositionComponent::class and SpeedComponent::class,
     exclude = Color.RED) 
+
+// Subscribing to Entities that have either a score of more than 100 or any privilege
+class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and Privilege::class)
 ```
 
 # Registering Systems
