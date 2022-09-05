@@ -38,10 +38,10 @@ val mySystem = MySystem<MyEvent>()
 Generic type arguments of the Event type will be ignored. Except for the `ComponentAddedEvent`, `ComponentRemovedEvent` and `ComponentChangedEvent`:
 ```kotlin
 // will be treated as EventSystem<MyEvent<*>>
-class MySystem : EventSistem<MyEvent<List<String>>>() 
+class MySystem : EventSystem<MyEvent<List<String>>>() 
 
 // ok
-class MySystem : EventSystem<ComponentAddedEvent<MyEvent>>()
+class MySystem : EventSystem<ComponentAddedEvent<MyComponent>>()
 ```
 Subscription to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) is polymorphic. System subscribed to superclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event), will be triggered when subclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) is fired:
 ```kotlin
@@ -72,7 +72,7 @@ Named arguments:
 Condition types:
 * **Component type** - Component of the exact type must be presented. To specify this type simply pass a class reference: `MyComponent::class`
 * **Immutable Component equality** - Component that equals to the specified [ImmutableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) instance must be presented
-* **Observable Component condition** - Component of the exact type which is meet the specified condition must be presented. To specify this condition pass a class reference with the required condition in the curly brackets: `MyComponent::class { someValue > 717 }`. Component must implement [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components).
+* **Observable Component condition** - Component of the exact type which is meet the specified condition must be presented. To specify this condition pass a class reference followed by the required condition in the curly brackets: `MyComponent::class { someValue > 717 }`. Component must implement [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components).
 
 Example:
 ```kotlin
