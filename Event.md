@@ -4,12 +4,16 @@ In order to notify about an event of any kind, and communicate between Systems, 
 
 # Events priority
 
-Event priority is represented by the `EventPriority` enum. Events with a higher priority will be fired first. Priority can be specified when the event is queued, and if the priority argument has not been passed, the default priority of the Event will be used. To specify the default priority for the Event type, override the `Event.defaultPriority` method.
+Event priority is represented by the `EventPriority` enum. Events with a higher priority will be fired first. Priority can be specified when the event is queued, and if the priority argument has not been passed, the default priority of the Event will be used. To specify the default priority for the Event type, override the `Event.defaultPriority` method. Default implementation of `Event.defaultPriority` returns `EventPriority.MEDIUM`.
 
 # Queue an Event
 
-Queue event methods can be called in the contexts of [World](https://github.com/Russian-Dude/exECS/wiki/World) and classes that extend from `WorldAccessor` (such as [System](https://github.com/Russian-Dude/exECS/wiki/System) and [SingletonEntity](https://github.com/Russian-Dude/exECS/wiki/Entity#singleton-entity)).
+Each of the [World](https://github.com/Russian-Dude/exECS/wiki/World) instances has its own independent event bus.
 
+Events queued during the execution of the `World.act` method will be fired during the same execution of this method.
+
+Queue event methods can be called in the contexts of [World](https://github.com/Russian-Dude/exECS/wiki/World) and classes that extend from `WorldAccessor` (such as [System](https://github.com/Russian-Dude/exECS/wiki/System) and [SingletonEntity](https://github.com/Russian-Dude/exECS/wiki/Entity#singleton-entity)). 
+Use one of the following methods to queue an Event:
 * `queueEvent(MyEvent())` - queue Event
 * `queueEvent(MyEvent(), EventPriority.CRITICAL)` - queue Event with custom priority
 * `queueEvent<MyEvent>()` - obtain [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable) Event from the [default Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable#default-pool) and queue it
@@ -19,13 +23,18 @@ Queue event methods can be called in the contexts of [World](https://github.com/
 
 # Poolable Events
 
-Just like any other class, Events can be [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable). Poolable Events will be automatically returned to the [Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable) from which they were obtained, after being fired. This behaviour can be changed by specifying the `world.configuration.autoReturnPoolableEventsToPool` property.
+Just like any other class, Events can be [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable). By default, Poolable Events will be automatically returned to the [Pool](https://github.com/Russian-Dude/exECS/wiki/Poolable) from which they were obtained, after being fired. This behavior can be changed separately for any [World](https://github.com/Russian-Dude/exECS/wiki/World) instance by specifying the `world.configuration.autoReturnPoolableEventsToPool` property.
 
 # Default events
 
-This Events will be fired by the exECS. Note, that they are maintained by different queue in the EventBus (see: [world processing](https://github.com/Russian-Dude/exECS/wiki/World#processing))
+There are some Events that will be fired by the exECS itself in certain circumstances:
 
-* ComponentAddedEvent - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is added to an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component), the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) to which it was added, and the replaced [Component](https://github.com/Russian-Dude/exECS/wiki/Component) if the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component) replaced it
-* ComponentRemovedEvent - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is removed from an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the removed [Component](https://github.com/Russian-Dude/exECS/wiki/Component) and the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) from which it was removed
-* EntityAddedEvent - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is entered the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the added [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
-* EntityRemovedEvent - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is removed from the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the removed [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
+* `ActingEvent` - the main Event of the exECS. Queued at the start of every `World.act` method execution. Has custom priority of `EventPriority.HIGH`.
+[ActingSystem] and [IterableActingSystem] are always subscribed to this Event.
+* `ComponentAddedEvent` - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is added to an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component), the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) to which it was added, and the replaced [Component](https://github.com/Russian-Dude/exECS/wiki/Component) if the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component) replaced it.
+* `ComponentRemovedEvent` - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is removed from an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the removed [Component](https://github.com/Russian-Dude/exECS/wiki/Component) and the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) from which it was removed
+* `ComponentChangedEvent` - queued when a [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) is changed. Contains `ComponentChange`, specified by changed Component.
+* `EntityAddedEvent` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is entered the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the added [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
+* `EntityRemovedEvent` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is removed from the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the removed [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
+
+All default Events described above, except for the `ActingEvent` will be queued only when there is at least one [EventSystem] that is subscribed to it. Component type of the component-related events specified in the Event subscription affects whether these events will be queued.
