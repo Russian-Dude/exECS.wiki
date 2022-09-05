@@ -29,7 +29,7 @@ Just like any other class, Events can be [Poolable](https://github.com/Russian-D
 
 There are some Events that will be fired by the exECS itself in certain circumstances:
 
-* `ActingEvent` - the main Event of the exECS. Queued at the start of every `World.act` method execution. Has custom priority of `EventPriority.HIGH`.
+* `ActingEvent` - the main Event of the exECS. Queued at the start of every `World.act` method execution. Has custom priority of `EventPriority.HIGH` (it can be changed separately for any [World](https://github.com/Russian-Dude/exECS/wiki/World) instance by specifying the `world.configuration.actingEventPriority` property).
 [ActingSystem] and [IterableActingSystem] are always subscribed to this Event.
 * `ComponentAddedEvent` - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is added to an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component), the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) to which it was added, and the replaced [Component](https://github.com/Russian-Dude/exECS/wiki/Component) if the added [Component](https://github.com/Russian-Dude/exECS/wiki/Component) replaced it.
 * `ComponentRemovedEvent` - queued when a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) is removed from an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). Contains information about the removed [Component](https://github.com/Russian-Dude/exECS/wiki/Component) and the [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) from which it was removed
