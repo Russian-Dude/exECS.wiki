@@ -1,8 +1,0 @@
-* [Getting started](https://github.com/Russian-Dude/exECS/wiki/GettingStarted)
-* [Event](https://github.com/Russian-Dude/exECS/wiki/Event)
-* [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
-* [Component](https://github.com/Russian-Dude/exECS/wiki/Component)
-* [System](https://github.com/Russian-Dude/exECS/wiki/System)
-* [World](https://github.com/Russian-Dude/exECS/wiki/World)
-* [Poolable](https://github.com/Russian-Dude/exECS/wiki/Poolable)
-* [Serialization](https://github.com/Russian-Dude/exECS/wiki/Serialization)
