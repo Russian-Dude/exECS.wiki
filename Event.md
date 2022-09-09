@@ -4,7 +4,7 @@ In order to notify about an event of any kind, and communicate between Systems, 
 
 # Events priority
 
-Event priority is represented by the `EventPriority` enum. Events with a higher priority will be fired first. Priority can be specified when the event is queued, and if the priority argument has not been passed, the default priority of the Event will be used. To specify the default priority for the Event type, override the `Event.defaultPriority` method. Default implementation of `Event.defaultPriority` returns `EventPriority.MEDIUM`.
+Event priority is represented by the `EventPriority` enum. Events with a higher priority will be fired first. Events with the same priority will be fired in the order they were queued. Priority can be specified when the event is queued, and if the priority argument has not been passed, the default priority of the Event will be used. To specify the default priority for the Event type, override the `Event.defaultPriority` method. Default implementation of `Event.defaultPriority` returns `EventPriority.MEDIUM`.
 
 # Queue an Event
 
