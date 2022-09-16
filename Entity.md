@@ -71,3 +71,14 @@ Check if Entity contains a [Component](https://github.com/Russian-Dude/exECS/wik
 * `entity.hasComponent<PositionComponent>()`
 * `entity.hasComponent(PositionComponent::class)`
 * `PositionComponent::class in entity`
+
+
+# Parent-child relations
+
+Each Entity can have any number of child Entities, and each Entity can have one Entity as a parent. When the parent Entity is deleted, all child Entities will also be deleted. Under the hood, a `ParentEntityComponent` will be added to an Entity if it has children and will be removed when there are no more children. By the same principle, `ChildEntityComponent` will be added to child Entities. These components should not be accessed directly, the following methods and properties should be used instead:
+
+* `entity.addChild(entity: Entity)` - Adds an Entity as a child. If adding Entity is already a child of another Entity, it will change its parent
+* `entity.removeChild(entity: Entity)` - Removes child Entity if it is a child of this Entity
+* `entity.removeFromParent()` - Removes Entity from its parent if this Entity is a child
+* `entity.parent` - parent Entity of this Entity or `Entity.NO_ENTITY` if it does not have a parent
+* `entity.children` - child Entities of this Entity
