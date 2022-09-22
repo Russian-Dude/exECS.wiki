@@ -82,3 +82,87 @@ Each Entity can have any number of child Entities, and each Entity can have one 
 * `entity.removeFromParent()` - Removes Entity from its parent if this Entity is a child
 * `entity.parent` - parent Entity of this Entity or `Entity.NO_ENTITY` if it does not have a parent
 * `entity.children` - child Entities of this Entity
+
+
+# Blueprints
+
+Blueprints are used to create predefined Components compositions with optional parent-child relations between Blueprints. Entities then can be created from Blueprints: `createEntity(myBlueprint)`. To create a new EntityBlueprint, a function that will be used to create an Entity must be passed to the builder.
+
+```kotlin
+val myBlueprint = EntityBlueprint {
+
+    // Entity will be created with new MyComponent
+    withComponent(MyComponent())
+
+    // Entity will be created with obtained from the default Pool
+    // and configured MyPoolableComponent
+    withComponent<MyPoolableComponent> { value = 717 }
+
+}
+```
+
+To specify child Entities:
+
+```kotlin
+val myBlueprint = EntityBlueprint {
+
+    /* Specify components */
+
+    // An Entity will be created from the myAnotherBlueprint and added as a child
+    myAnotherBlueprint()
+
+    // Another Entity created from myAnotherBlueprint will be created and added as a child,
+    // with additionally added MyPoolableComponent. If myAnotherBluerint already specifies
+    // a Component with the same type, it will be overridden.
+    myAnotherBlueprint {
+        withComponent<MyPoolableComponent>()
+
+        // The hierarchy of Blueprints can be of any depth
+        myAnotherBlueprint2()
+    }
+
+    // Same as above. Can be used when the only change to the child Blueprint is the one added component
+    myAnotherBlueprint.withComponent<MyPoolableComponent>()
+
+}
+```
+
+Sometimes it is necessary to provide some extra configuration to the Entity that will be created from the Blueprint. For this purpose create a new class, extended from the `EntityBlueprintConfiguration` and specify it in the generic while creating the Blueprint. Configuration can be accessed while creating an Entity as a function argument. It is recommended for Configuration to be Poolable, but this is not necessary.
+
+```kotlin
+class TextComponent(var value: String = "") : Component, Poolable
+
+class LabelBPConfig(var text: String = "") : EntityBlueprintConfiguration(), Poolable
+
+val labelBP = EntityBlueprint<LabelBPConfig> {
+
+    withComponent<PositionComponent>()
+    withComponent(UIComponent)
+    withComponent<TextComponent> { value = it.text }
+
+}
+
+// Somewhere inside System
+createEntity(labelBP) { text = "some text" }
+```
+
+Configuration can be passed to the children. Note, that function provided to the Blueprint will be executed every Entity creation (not on Blueprint creation):
+
+```kotlin
+class TextListBPConfig(val list: List<String> = listOf()) : EntityBlueprintConfiguration(), Poolable
+
+val textListBP = EntityBlueprint<TextListBPConfig> {
+
+    withComponent(UIComponent)
+
+    for (s in it.list) {
+        labelBP.withConfig { text = s }
+    }
+
+    // Will print the message every time an Entity is created from the textListBP
+    println("Useless print call")
+}
+
+// Somewhere inside System
+createEntity(textListBP) { list = listOf("One", "Two", "Three") }
+```
