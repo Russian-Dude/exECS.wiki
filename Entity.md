@@ -1,7 +1,7 @@
 # Overview
 At their core, Entities are containers containing [Components](https://github.com/Russian-Dude/exECS/wiki/Component). However, in exECS Entities are just integer values that represent an index of that Entity inside the [World](https://github.com/Russian-Dude/exECS/wiki/World). `Entity` class is a wrapper around id used to operate with Entities in a declarative way. Being a value class Entities will be converted to pure integer values at compile time. Methods of Entity are accessible from the contexts of [System](https://github.com/Russian-Dude/exECS/wiki/System) and SingletonEntity. If the [exECS compiler plugin](https://github.com/Russian-Dude/execs-plugin) is enabled, calls to Entity methods from this context will be replaced with significantly more performant generated calls at compile time. However, if there is a **real** need to call those methods outside of this context, similar methods can be called from any place with the use of the `EntityUnoptimizedMethods` object. Note, that these calls will not be optimized with the compiler plugin.
 
-The Entity id is guaranteed to remain constant only during the execution of the `World.act()` method and may change after the execution is completed. Thus, reference to the Entity instance obtained during the `World.act()` method execution should not be used at the time of the next `World.act()` execution. It is safe to pass an Entity reference with an [Events](https://github.com/Russian-Dude/exECS/wiki/Event) because queued Events will be fired during the same `World.act()` method execution they were queued. To store an Entity for a longer time an instance of a [Unique Component](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) plugged into an Entity can be used as it tracks the actual id of the Entity it is plugged into.
+The Entity id is guaranteed to remain constant only during the execution of the `World.act()` method and may change after the execution is completed. Thus, reference to the Entity instance obtained during the `World.act()` method execution should not be used at the time of the next `World.act()` execution. It is safe to pass an Entity reference with an [Events](https://github.com/Russian-Dude/exECS/wiki/Event) because queued Events will be fired during the same `World.act()` method execution they were queued. To store an Entity for a longer time an instance of a [Unique Component](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components) plugged into an Entity can be used as it tracks the actual id of the Entity it is plugged into.
 
 Do not pass Entity between [Worlds](https://github.com/Russian-Dude/exECS/wiki/World) because Entity is just an int value and represents different entities in different [Worlds](https://github.com/Russian-Dude/exECS/wiki/World).
 
@@ -19,11 +19,14 @@ To get an instance of the required Singleton Entity subtype from the [World](htt
 # Creating a new Entity
 
 To create a new Entity, call one of the following methods in the context of `World`, `System`, or `SingletonEntity`:
-|                                                                                                 |                                                                                       |
-|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+|                                                                                                 |                                                                                        |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | `createEntity(vararg components: Component)` or `createEntity(components: Iterable<Component>)` | Creates new Entity with provided Components                                            |
 | `createEntitiesWithSameComponents(amount: Int, vararg components: Component)`                   | Creates specified amount of Entities that will share provided Components               |
-| `createEntities(amount: Int, vararg components: (Int) -> Component)`                            | Creates specified amount of Entities with Components provided by the predicates |
+| `createEntities(amount: Int, vararg components: (Int) -> Component)`                            | Creates specified amount of Entities with Components created by provided predicates |
+| `createEntity(entityBlueprint: EntityBlueprint<T>)`                                             | Creates new Entity from provided Entity Blueprint                                      |
+| `createEntity(entityBlueprint: EntityBlueprint<T>, configuration: T.() -> Unit )`               | Creates new Entity from provided customized Blueprint                                   |
+
 
 For each added Entity, `EntityAddedEvent` will be queued.
 
@@ -75,7 +78,7 @@ Check if Entity contains a [Component](https://github.com/Russian-Dude/exECS/wik
 
 # Parent-child relations
 
-Each Entity can have any number of child Entities, and each Entity can have one Entity as a parent. When the parent Entity is deleted, all child Entities will also be deleted. Under the hood, a `ParentEntityComponent` will be added to an Entity if it has children and will be removed when there are no more children. By the same principle, `ChildEntityComponent` will be added to child Entities. These components should not be accessed directly, the following methods and properties should be used instead:
+Each Entity can have any number of child Entities, and each Entity can have one Entity as a parent. When the parent Entity is deleted, all child Entities will also be deleted. `ChildEntityAddedEvent` will be queued when an Entity becomes a child of another Entity. `ChildEntityRemovedEvent` will be queued when an Entity is removed from the parent Entity.
 
 * `entity.addChild(entity: Entity)` - Adds an Entity as a child. If adding Entity is already a child of another Entity, it will change its parent
 * `entity.removeChild(entity: Entity)` - Removes child Entity if it is a child of this Entity
@@ -86,7 +89,7 @@ Each Entity can have any number of child Entities, and each Entity can have one 
 
 # Blueprints
 
-Blueprints are used to create predefined Components compositions with optional parent-child relations between Blueprints. Entities then can be created from Blueprints: `createEntity(myBlueprint)`. To create a new EntityBlueprint, a function that will be used to create an Entity must be passed to the builder.
+Blueprints can be used to create predefined Components compositions with optional parent-child relations between Blueprints. Entities then can be created from Blueprints: `createEntity(myBlueprint)`. To create a new EntityBlueprint, a function that will be used to create an Entity must be passed to the builder.
 
 ```kotlin
 val myBlueprint = EntityBlueprint {
