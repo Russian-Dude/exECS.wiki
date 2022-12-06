@@ -35,7 +35,7 @@ There are some Events that will be fired by the exECS itself in certain circumst
 * `ComponentChangedEvent` - queued when a [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) is changed. Contains `ComponentChange`, specified by changed Component.
 * `EntityAddedEvent` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is entered the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the added [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
 * `EntityRemovedEvent` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is removed from the [World](https://github.com/Russian-Dude/exECS/wiki/World). Contains information about the removed [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity)
-* `ChildEntityAdded` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is added as a child to another Entity
+* `ChildEntityAddedEvent` - queued when an [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is added as a child to another Entity
 * `ChildEntityRemovedEvent` - queued when a child [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity) is removed from a parent Entity
 
 All default Events described above, except for the `ActingEvent` will be queued only when there is at least one EventSystem that is subscribed to it. Component type of the component-related events specified in the Event subscription affects whether these events will be queued.
