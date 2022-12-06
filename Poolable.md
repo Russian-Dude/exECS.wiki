@@ -1,6 +1,6 @@
 # Overview
 
-After the Poolable instance is no longer needed it can be returned to a Pool instead of waiting to be garbage collected. This allows reusing instances and instantiating new ones only when there is nothing to reuse.
+After a Poolable instance is no longer needed it can be returned to a Pool instead of waiting to be garbage collected. This allows reusing instances and instantiating new ones only when there is nothing to reuse.
 
 To make your class Poolable, implement `Poolable` interface.
 
@@ -9,6 +9,10 @@ Poolable instances should be obtained from the `Pool` instead of being created m
 By default, Poolable [Components](https://github.com/Russian-Dude/exECS/wiki/Component) will be returned to the Pool automatically as soon as they will not be plugged into any [Entity](https://github.com/Russian-Dude/exECS/wiki/Entity). This behavior can be changed separately for any [World](https://github.com/Russian-Dude/exECS/wiki/World) instance by specifying the `world.configuration.autoReturnPoolableComponentsToPool` property.
 
 By default, Poolable [Events](https://github.com/Russian-Dude/exECS/wiki/Event) will be returned to the Pool automatically after they are fired. This behavior can be changed separately for any [World](https://github.com/Russian-Dude/exECS/wiki/World) instance by specifying the `world.configuration.autoReturnPoolableEventsToPool` property.
+
+`ExEcsGlobalConfiguration.onPoolIsNotSet` property can be specified to determine the behavior when `Poolable.returnToPool()` is called but Poolable instance does not belong to any Pool.
+
+`ExEcsGlobalConfiguration.onAlreadyInPool` property can be specified to determine the behavior when `Poolable.returnToPool()` is called but Poolable instance is already in a Pool.
 
 # Default Pool
 
@@ -30,4 +34,4 @@ To queue a Poolable [Event](https://github.com/Russian-Dude/exECS/wiki/Event) di
 
 To add a Poolable [Component](https://github.com/Russian-Dude/exECS/wiki/Component) to an Entity directly from the default Pool:
 * `entity.addComponent<MyComponent>()`
-* `entity.addComponent<MyEvent> { value = 717 }` -  obtain and configure
+* `entity.addComponent<MyComponent> { value = 717 }` -  obtain and configure
