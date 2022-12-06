@@ -1,23 +1,23 @@
 # Overview
 
-Systems are classes that contain logic that is applied to data in [Components](https://github.com/Russian-Dude/exECS/wiki/Component).
+Systems are classes responsible for processing data of [Components](https://github.com/Russian-Dude/exECS/wiki/Component) in [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) and [Events](https://github.com/Russian-Dude/exECS/wiki/Event).
 
 There are five main System types you can extend from:
 
 * **`System`** -
-The most basic System type. It does not subscribe to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) or [Components](https://github.com/Russian-Dude/exECS/wiki/Component) and can be used as a utility class.
+The most basic System type. Can be used as a utility class.
 
 * **`EventSystem`** -
 Subscribes to the specified [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type. Acts every time an [Event](https://github.com/Russian-Dude/exECS/wiki/Event) of this type is fired.
 
 * **`ActingSystem`** -
-`EventSystem` that subscribes to the `ActingEvent`, which means that it will act every `World.act` method execution.
+Acts every "tick", which means that it will act every `World.act` method execution. Same as an `EventSystem` subscribed to the `ActingEvent`.
 
 * **`IterableEventSystem`** -
 Subscribes to the specified [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as the `EventSystem` does, but also iterates through the [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) that have a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) composition that matches the specified condition.
 
 * **`IterableActingSystem`** -
-`IterableEventSystem` that subscribes to the `ActingEvent`, which means that it will act every `World.act` method execution.
+Iterates through the [Entities](https://github.com/Russian-Dude/exECS/wiki/Entity) that have a [Component](https://github.com/Russian-Dude/exECS/wiki/Component) composition that matches the specified condition every "tick". Same as `IterableEventSystem` subscribed to the `ActingEvent`.
 
 # Subscribing to events
 To subscribe to [Event](https://github.com/Russian-Dude/exECS/wiki/Event) extend `EventSystem` or `IterableEventSystem` and pass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type as a generic parameter.
@@ -45,17 +45,20 @@ class MySystem : EventSystem<ComponentAddedEvent<MyComponent>>()
 ```
 Subscription to [Events](https://github.com/Russian-Dude/exECS/wiki/Event) is polymorphic. System subscribed to superclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event), will be triggered when subclass [Event](https://github.com/Russian-Dude/exECS/wiki/Event) is fired:
 ```kotlin
-open class ColorChangedEvent : Event
+open class WeatherChangedEvent : Event
 
-class BorderColorChangedEvent : ColorChangedEvent()
+class RainStartedEvent : WeatherChangedEvent()
 
-// triggered only when BorderColorChangedEvent is fired
-class MySystem1 : EventSystem<BorderColorChangedEvent>()
+class SnowStartedEvent : WeatherChangedEvent()
 
-// triggered when any of ColorChangedEvent or BorderColorChangedEvent is fired
-class MySystem2 : EventSystem<ColorChangedEvent>()
+// triggered only by RainStartedEvent
+class MySystem1 : EventSystem<RainStartedEvent>()
 
-// triggered when any event is fired
+// triggered by WeatherChangedEvent and its inheritors.
+// both RainStartedEvent and SnowStartedEvent will trigger this System
+class MySystem2 : EventSystem<WeatherChangedEvent>()
+
+// triggered when ANY event is fired
 class MySystem3 : EventSystem<Event>()
 ```
 
@@ -70,9 +73,9 @@ Named arguments:
 * **`only`** - same as `anyOf` but only one condition can be specified
 
 Condition types:
-* **Component type** - Component of the exact type must be presented. To specify this type simply pass a class reference: `MyComponent::class`
-* **Immutable Component equality** - Component that equals to the specified [ImmutableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) instance must be presented
-* **Observable Component condition** - Component of the exact type which is meet the specified condition must be presented. To specify this condition pass a class reference followed by the required condition in the curly brackets: `MyComponent::class { someValue > 717 }`. Component must implement [ObservableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components).
+* **Component type** - Checks if Entity has a Component of the exact type. To specify this type simply pass a class reference: `MyComponent::class`
+* **Immutable Component equality** - Checks if Entity has a Component that equals to the specified [ImmutableComponent](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) instance
+* **Custom Component condition** - Checks if Entity has a Component that meets the specified condition. To specify this condition pass a class reference followed by the required condition in the curly brackets: `MyComponent::class { someValue > 717 }`. Only [ObservableComponents](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and [ImmutableComponents](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) can be used. Observable Component must also implement either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components).
 
 Example:
 ```kotlin
@@ -85,9 +88,23 @@ class MySystem : ActingSystem(
 class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and PrivilegeComponent::class)
 ```
 
+# Iteration order
+
+By default, Iterable Systems iterate over Entities in no particular order.
+
+To specify the iteration order by one Component type, pass the order definition to the **orderBy** named constructor argument:
+```kotlin
+MyComponent::class.ascending()
+MyComponent::class.descending()
+MyComponent::class.having()
+```
+Component must be comparable. Only [ObservableComponents](https://github.com/Russian-Dude/exECS/wiki/Component#observable-components) and [ImmutableComponents](https://github.com/Russian-Dude/exECS/wiki/Component#immutable-components) can be used. Observable Component must also implement either [UniqueComponent](https://github.com/Russian-Dude/exECS/wiki/Component#unique-components) or [RichComponent](https://github.com/Russian-Dude/exECS/wiki/Component#rich-components)
+
+Alternatively, the `entityOrder` property can be overridden if a more complex comparison is needed.
+
 # Additional info
 
-Systems subscribed to the same [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type will act in the order they are registered. Component-related Events such as `ComponentAddedEvent`, `ComponentRemovedEvent` and `ComponentChangedEvent` with different Component types considered as different types. 
+Systems subscribed to the same [Event](https://github.com/Russian-Dude/exECS/wiki/Event) type will act in the order they are registered. Component-related Events such as `ComponentAddedEvent`, `ComponentRemovedEvent`, and `ComponentChangedEvent` with different Component types are considered as different types. 
 
 System can be disabled without being removed from the [World](https://github.com/Russian-Dude/exECS/wiki/World) by setting the `enabled` property.
 
