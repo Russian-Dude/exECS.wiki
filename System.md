@@ -92,7 +92,7 @@ class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and 
 
 By default, Iterable Systems iterate over Entities in no particular order.
 
-To specify the iteration order by one Component type, pass the order definition to the **orderBy** named constructor argument:
+To specify the iteration order that depends on one Component type, pass the order definition to the `orderBy` named constructor argument.
 ```kotlin
 MyComponent::class.ascending()
 MyComponent::class.descending()
