@@ -23,7 +23,7 @@ To create a new Entity, call one of the following methods in the context of `Wor
 |-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | `createEntity(vararg components: Component)` or `createEntity(components: Iterable<Component>)` | Creates new Entity with provided Components                                            |
 | `createEntitiesWithSameComponents(amount: Int, vararg components: Component)`                   | Creates specified amount of Entities that will share provided Components               |
-| `createEntities(amount: Int, vararg components: (Int) -> Component)`                            | Creates specified amount of Entities with Components created by provided predicates |
+| `createEntities(amount: Int, vararg components: (Int) -> Component)`                            | Creates specified amount of Entities with Components created by provided supplier functions |
 | `createEntity(entityBlueprint: EntityBlueprint<T>)`                                             | Creates new Entity from provided Entity Blueprint                                      |
 | `createEntity(entityBlueprint: EntityBlueprint<T>, configuration: T.() -> Unit )`               | Creates new Entity from provided customized Blueprint                                   |
 
@@ -89,7 +89,7 @@ Each Entity can have any number of child Entities, and each Entity can have one 
 
 # Blueprints
 
-Blueprints can be used to create predefined Components compositions with optional parent-child relations between Blueprints. Entities then can be created from Blueprints: `createEntity(myBlueprint)`. To create a new EntityBlueprint, a function that will be used to create an Entity must be passed to the builder.
+Blueprints can be used to create predefined Components compositions with optional parent-child relations between Entities created using Blueprints. Entities then can be created from Blueprints: `createEntity(myBlueprint)`. To create a new EntityBlueprint, a function that will be used to create an Entity must be passed to the builder.
 
 ```kotlin
 val myBlueprint = EntityBlueprint {
