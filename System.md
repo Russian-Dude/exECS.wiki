@@ -88,6 +88,34 @@ class MySystem : ActingSystem(
 class MySystem : ActingSystem(anyOf = ScoreComponent::class { value > 100 } and PrivilegeComponent::class)
 ```
 
+The advantage of using **Immutable Component equality** and **Custom Component condition** is that the check will be performed only when the component of the required type is added, removed, or changed, without the need to iterate over Entities each time the System is processed.
+
+```kotlin
+// Let's assume that we have 10000 Entities with GenderComponent and AgeComponent.
+// And only 100 of them are Males with the age of more or equals than 18.
+
+
+// Iteration and filtering with if statement over ALL 10000 Entities with Gender and Age Components.
+class SlowSystem : IterableActingSystem(allOf = GenderComponent::class and AgeComponent::class) {
+
+    override fun act(entity: Entity) {
+        if (entity<GenderComponent>() != GenderComponent.MALE || entity<AgeComponent>()!!.value < 18) {
+            return
+        }
+        /* ... */
+    }
+}
+
+
+// Iteration only over 100 Entities that match the specified conditions.
+class FastSystem : IterableActingSystem(allOf = GenderComponent.MALE and AgeComponent::class { value >= 18 }) {
+
+    override fun act(entity: Entity) {
+        /* ... */
+    }
+}
+```
+
 # Iteration order
 
 By default, Iterable Systems iterate over Entities in no particular order.
